@@ -6,127 +6,199 @@
 <title>Pilotage du rover</title>
 <style>
   :root {
-    --fond: #f4f5f7; --carte: #ffffff; --texte: #1b1f24; --discret: #5b6470;
-    --bord: #d5d9df; --ok: #1a7f37; --alerte: #b42318; --info: #1f5fbf; --neutre: #6b7280;
+    --fond: #eef1f5; --carte: #ffffff; --texte: #18202a; --discret: #5b6573;
+    --bord: #d8dde4; --ok: #1a7f37; --alerte: #c0392b; --info: #1f5fbf; --neutre: #6b7280;
+    --accent: #1f5fbf; --ombre: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.06);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --fond: #14171c; --carte: #1d2127; --texte: #e8eaed; --discret: #9aa3af;
-      --bord: #343a43; --ok: #4ac26b; --alerte: #ff7b72; --info: #6ea8fe; --neutre: #8b94a1;
+      --fond: #0f1318; --carte: #181d24; --texte: #e8eaed; --discret: #9aa3af;
+      --bord: #2b323c; --ok: #4ac26b; --alerte: #ff7b72; --info: #6ea8fe; --neutre: #8b94a1;
+      --accent: #6ea8fe; --ombre: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.25);
     }
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 16px; background: var(--fond); color: var(--texte);
-    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0; background: var(--fond); color: var(--texte);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   }
-  main { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
-  h1 { font-size: 1.4rem; margin: 0; }
-  h2 { font-size: 1rem; margin: 0 0 10px; color: var(--discret); text-transform: uppercase; letter-spacing: .04em; }
-  .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; padding: 14px 16px; }
+  /* En-tête */
+  .entete {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 14px 24px; background: var(--carte); border-bottom: 1px solid var(--bord); box-shadow: var(--ombre);
+  }
+  .entete h1 { font-size: 1.25rem; margin: 0; letter-spacing: .01em; }
+  .entete .sous-titre { margin: 2px 0 0; font-size: .85rem; color: var(--discret); }
+  .marque { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 36px; height: 36px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; color: #fff; font-weight: 700; }
+  /* Mise en page : image et commande à gauche, état à droite */
+  .tableau {
+    max-width: 1320px; margin: 18px auto; padding: 0 18px;
+    display: grid; gap: 18px; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); align-items: start;
+  }
+  .colonne { display: grid; gap: 18px; min-width: 0; }
+  @media (max-width: 920px) { .tableau { grid-template-columns: 1fr; } }
+  /* Cartes */
+  .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 16px 18px; box-shadow: var(--ombre); min-width: 0; }
+  .carte-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  h2 { font-size: .78rem; margin: 0; color: var(--discret); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
   .ligne { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
-  label { display: grid; gap: 4px; font-size: .9rem; color: var(--discret); flex: 1 1 180px; }
-  input { font: inherit; padding: 8px 10px; border: 1px solid var(--bord); border-radius: 6px; background: var(--fond); color: var(--texte); min-width: 0; }
-  button { font: inherit; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--bord); background: var(--carte); color: var(--texte); cursor: pointer; }
+  label { display: grid; gap: 4px; font-size: .82rem; color: var(--discret); flex: 1 1 160px; }
+  input { font: inherit; padding: 8px 10px; border: 1px solid var(--bord); border-radius: 8px; background: var(--fond); color: var(--texte); min-width: 0; }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--bord); background: var(--carte); color: var(--texte); cursor: pointer; }
+  button:hover:not([disabled]) { filter: brightness(.97); }
   button.principal { background: var(--info); color: #fff; border-color: var(--info); }
-  button[disabled] { opacity: .5; cursor: not-allowed; }
+  button[disabled] { opacity: .45; cursor: not-allowed; }
   button.actif { background: var(--ok); color: #fff; border-color: var(--ok); }
-  .pastille { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: .9rem; border: 1px solid currentColor; }
+  .pastille { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: .82rem; border: 1px solid currentColor; white-space: nowrap; }
   .ok { color: var(--ok); } .alerte { color: var(--alerte); } .neutre { color: var(--neutre); } .info { color: var(--info); }
-  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-  .valeur { font-size: 1.5rem; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .legende { font-size: .85rem; color: var(--discret); }
-  #journal { font: .82rem/1.4 ui-monospace, Consolas, monospace; max-height: 220px; overflow: auto; margin: 0; white-space: pre-wrap; word-break: break-word; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px 16px; }
+  .valeur { font-size: 1.2rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .legende { font-size: .8rem; color: var(--discret); }
+  .note { font-size: .8rem; color: var(--discret); margin: 10px 0 0; }
+  details.aide { margin-top: 10px; }
+  details.aide summary { cursor: pointer; font-size: .8rem; color: var(--discret); }
+  /* Image de la caméra */
+  .ecran { position: relative; aspect-ratio: 3 / 2; background: #0b0d10; border-radius: 10px; overflow: hidden; display: grid; place-items: center; }
+  .video { position: absolute; inset: 0; }
+  .video img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .video-vide { color: #8b94a1; font-size: .95rem; text-align: center; padding: 20px; }
+  #cadre-video:not([hidden]) + .video-vide { display: none; }
+  .reglage-video { margin-top: 12px; }
+  /* Commande */
   .cmd { display: grid; gap: 14px; }
   .cmd input[type=range] { width: 100%; padding: 0; accent-color: var(--info); }
-  .choix { display: flex; flex-wrap: wrap; gap: 14px; }
-  .choix label { flex: 0 1 auto; display: flex; align-items: center; gap: 6px; color: var(--texte); font-size: 1rem; }
+  .choix { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .choix label { flex: 0 1 auto; display: flex; align-items: center; gap: 6px; color: var(--texte); font-size: .95rem; }
   .choix input { padding: 0; }
-  .gros { font-size: 1.15rem; padding: 16px 12px; font-weight: 650; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .gros { font-size: 1.2rem; padding: 18px 12px; font-weight: 700; letter-spacing: .02em; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 12px; }
   .boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   button.avancer { background: var(--ok); color: #fff; border-color: var(--ok); }
-  button.avancer.presse { filter: brightness(1.25); outline: 3px solid var(--ok); }
+  button.avancer.presse { filter: brightness(1.2); outline: 3px solid var(--ok); }
   button.stop { background: var(--alerte); color: #fff; border-color: var(--alerte); }
-  .note { font-size: .85rem; color: var(--discret); margin: 8px 0 0; }
+  #journal { font: .75rem/1.4 ui-monospace, Consolas, monospace; max-height: 200px; overflow: auto; margin: 0; white-space: pre-wrap; word-break: break-word; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Pilotage du rover</h1>
-
-  <section class="carte" aria-labelledby="t-connexion">
-    <h2 id="t-connexion">Connexion au broker</h2>
-    <div class="ligne">
-      <label>Adresse WebSocket
-        <input id="url" type="text" value="wss://rover.gretier.xyz/mqtt" spellcheck="false" autocomplete="off">
-      </label>
-      <label>Utilisateur
-        <input id="utilisateur" type="text" value="rover" autocomplete="username">
-      </label>
-      <label>Mot de passe
-        <input id="mdp" type="password" autocomplete="current-password">
-      </label>
-      <button id="bt-connexion" class="principal" type="button">Se connecter</button>
+<header class="entete">
+  <div class="marque">
+    <div class="logo" aria-hidden="true">R</div>
+    <div>
+      <h1>Pilotage du rover</h1>
+      <p class="sous-titre">Robot de reconnaissance télécommandé · rover-01</p>
     </div>
-    <p class="note">Par le tunnel : <code>wss://rover.gretier.xyz/mqtt</code>. En réseau local : <code>ws://adresse-de-la-VM:9001</code> (la page doit alors être ouverte depuis un fichier, pas depuis une page https). Le mot de passe n'est jamais enregistré.</p>
-    <p>État : <span id="etat-connexion" class="pastille neutre">déconnecté</span></p>
-    <p class="legende" id="detail-connexion" style="margin:0"></p>
-  </section>
+  </div>
+</header>
 
-  <section class="carte" aria-labelledby="t-robot">
-    <h2 id="t-robot">État du robot</h2>
-    <div class="grille">
-      <div><div class="legende">Robot</div><div class="valeur"><span id="v-online" class="pastille neutre">inconnu</span></div></div>
-      <div><div class="legende">Liaison vue par le robot</div><div class="valeur"><span id="v-lien" class="pastille neutre">inconnue</span></div></div>
-      <div><div class="legende">Vitesse</div><div class="valeur" id="v-vitesse">—</div></div>
-      <div><div class="legende">Mode</div><div class="valeur" id="v-mode">—</div></div>
-      <div><div class="legende">Signal Wi-Fi</div><div class="valeur" id="v-rssi">—</div></div>
-      <div><div class="legende">En marche depuis</div><div class="valeur" id="v-uptime">—</div></div>
-    </div>
-    <p class="legende" id="v-age" style="margin:10px 0 0">Aucun statut reçu.</p>
-  </section>
-
-  <section class="carte" aria-labelledby="t-incl">
-    <h2 id="t-incl">Inclinaison</h2>
-    <div class="grille">
-      <div><div class="legende">Roulis (latéral)</div><div class="valeur" id="v-roll">—</div></div>
-      <div><div class="legende">Tangage (avant/arrière)</div><div class="valeur" id="v-pitch">—</div></div>
-      <div><div class="legende">Capteur</div><div class="valeur"><span id="v-imu" class="pastille neutre">inconnu</span></div></div>
-    </div>
-  </section>
-
-  <section class="carte" aria-labelledby="t-hb">
-    <h2 id="t-hb">Signes de vie</h2>
-    <div class="ligne">
-      <button id="bt-hb" type="button" disabled>Envoyer les signes de vie</button>
-      <span id="etat-hb" class="pastille neutre">arrêtés</span>
-    </div>
-    <p class="note">Un message « 1 » est envoyé toutes les 0,3 s sur <code>rover/rover-01/cmd/hb</code>. Si les signes cessent, le robot déclare la liaison perdue environ 1 s plus tard et s'arrête. Cette page remplace la boucle lancée depuis la VM.</p>
-  </section>
-
-  <section class="carte" aria-labelledby="t-cmd">
-    <h2 id="t-cmd">Commande</h2>
-    <div class="cmd">
-      <div class="choix" role="radiogroup" aria-label="Mode de commande">
-        <label><input type="radio" name="mode" value="latch" checked> Une pression : le robot continue seul (latch)</label>
-        <label><input type="radio" name="mode" value="hold"> Rester appuyé : le robot avance tant que le bouton est tenu (hold)</label>
+<main class="tableau">
+  <div class="colonne">
+    <section class="carte" aria-labelledby="t-video">
+      <div class="carte-tete">
+        <h2 id="t-video">Image de la caméra</h2>
+        <span id="etat-video" class="pastille neutre">arrêtée</span>
       </div>
-      <label>Vitesse : <strong id="v-curseur">30 %</strong>
-        <input id="curseur" type="range" min="0" max="100" step="5" value="30" aria-label="Vitesse en pourcentage">
-      </label>
-      <div class="boutons">
-        <button id="bt-avancer" class="gros avancer" type="button" disabled>Avancer</button>
-        <button id="bt-stop" class="gros stop" type="button" disabled>STOP</button>
+      <div class="ecran">
+        <div class="video" id="cadre-video" hidden><img id="video" alt="Image en direct de la caméra du robot"></div>
+        <div class="video-vide">Image arrêtée.<br>Saisir l'adresse du flux puis « Afficher l'image ».</div>
       </div>
-      <p class="legende" id="v-cmd">Aucune commande envoyée.</p>
-    </div>
-    <p class="note">Mode « une pression » : un clic sur Avancer, le robot garde la vitesse tant que les signes de vie arrivent. Mode « rester appuyé » : la commande est répétée toutes les 0,15 s tant que le bouton est tenu ; le robot s'arrête dès que vous relâchez. La touche <kbd>Espace</kbd> ou <kbd>Échap</kbd> arrête le robot dans les deux modes.</p>
-  </section>
+      <div class="ligne reglage-video">
+        <label>Adresse du flux vidéo
+          <input id="url-video" type="text" value="http://adresse-de-la-camera:81/stream" spellcheck="false" autocomplete="off">
+        </label>
+        <button id="bt-video" type="button">Afficher l'image</button>
+      </div>
+      <details class="aide"><summary>Aide sur l'image</summary>
+        <p class="note">En réseau local ou sur le Wi-Fi propre du robot, la page affiche directement le flux de la caméra (port 81, chemin <code>/stream</code>). La page doit être ouverte depuis un fichier pour afficher ce flux <code>http</code>. La caméra n'accepte qu'un seul flux à la fois : fermer sa propre page avant. Par Internet, le flux passera plus tard par le serveur.</p>
+      </details>
+    </section>
 
-  <section class="carte" aria-labelledby="t-journal">
-    <h2 id="t-journal">Messages reçus</h2>
-    <pre id="journal" aria-live="off">En attente de connexion…</pre>
-  </section>
+    <section class="carte" aria-labelledby="t-cmd">
+      <div class="carte-tete"><h2 id="t-cmd">Commande</h2></div>
+      <div class="cmd">
+        <div class="choix" role="radiogroup" aria-label="Mode de commande">
+          <label><input type="radio" name="mode" value="latch" checked> Une pression : le robot continue seul (latch)</label>
+          <label><input type="radio" name="mode" value="hold"> Rester appuyé : le robot avance tant que le bouton est tenu (hold)</label>
+        </div>
+        <label>Vitesse : <strong id="v-curseur">30 %</strong>
+          <input id="curseur" type="range" min="0" max="100" step="5" value="30" aria-label="Vitesse en pourcentage">
+        </label>
+        <div class="boutons">
+          <button id="bt-avancer" class="gros avancer" type="button" disabled>Avancer</button>
+          <button id="bt-stop" class="gros stop" type="button" disabled>STOP</button>
+        </div>
+        <p class="legende" id="v-cmd">Aucune commande envoyée.</p>
+      </div>
+      <details class="aide"><summary>Aide sur la commande</summary>
+        <p class="note">Mode « une pression » : un clic sur Avancer, le robot garde la vitesse tant que les signes de vie arrivent. Mode « rester appuyé » : la commande est répétée toutes les 0,15 s tant que le bouton est tenu ; le robot s'arrête dès que vous relâchez. La touche <kbd>Espace</kbd> ou <kbd>Échap</kbd> arrête le robot dans les deux modes.</p>
+      </details>
+    </section>
+  </div>
+
+  <aside class="colonne">
+    <section class="carte" aria-labelledby="t-connexion">
+      <div class="carte-tete">
+        <h2 id="t-connexion">Connexion au broker</h2>
+        <span id="etat-connexion" class="pastille neutre">déconnecté</span>
+      </div>
+      <div class="ligne">
+        <label style="flex-basis:100%">Adresse WebSocket
+          <input id="url" type="text" value="wss://rover.gretier.xyz/mqtt" spellcheck="false" autocomplete="off">
+        </label>
+        <label>Utilisateur
+          <input id="utilisateur" type="text" value="rover" autocomplete="username">
+        </label>
+        <label>Mot de passe
+          <input id="mdp" type="password" autocomplete="current-password">
+        </label>
+        <button id="bt-connexion" class="principal" type="button">Se connecter</button>
+      </div>
+      <p class="legende" id="detail-connexion" style="margin:8px 0 0"></p>
+      <details class="aide"><summary>Aide sur la connexion</summary>
+        <p class="note">Par le tunnel : <code>wss://rover.gretier.xyz/mqtt</code>. En réseau local : <code>ws://adresse-de-la-VM:9001</code> (la page doit alors être ouverte depuis un fichier, pas depuis une page https). Le mot de passe n'est jamais enregistré.</p>
+      </details>
+    </section>
+
+    <section class="carte" aria-labelledby="t-robot">
+      <div class="carte-tete"><h2 id="t-robot">État du robot</h2></div>
+      <div class="grille">
+        <div><div class="legende">Robot</div><div class="valeur"><span id="v-online" class="pastille neutre">inconnu</span></div></div>
+        <div><div class="legende">Liaison vue par le robot</div><div class="valeur"><span id="v-lien" class="pastille neutre">inconnue</span></div></div>
+        <div><div class="legende">Vitesse</div><div class="valeur" id="v-vitesse">—</div></div>
+        <div><div class="legende">Mode</div><div class="valeur" id="v-mode">—</div></div>
+        <div><div class="legende">Signal Wi-Fi</div><div class="valeur" id="v-rssi">—</div></div>
+        <div><div class="legende">En marche depuis</div><div class="valeur" id="v-uptime">—</div></div>
+      </div>
+      <p class="legende" id="v-age" style="margin:10px 0 0">Aucun statut reçu.</p>
+    </section>
+
+    <section class="carte" aria-labelledby="t-hb">
+      <div class="carte-tete">
+        <h2 id="t-hb">Signes de vie</h2>
+        <span id="etat-hb" class="pastille neutre">arrêtés</span>
+      </div>
+      <div class="ligne">
+        <button id="bt-hb" type="button" disabled>Envoyer les signes de vie</button>
+      </div>
+      <details class="aide"><summary>Aide sur les signes de vie</summary>
+        <p class="note">Un message « 1 » est envoyé toutes les 0,3 s sur <code>rover/rover-01/cmd/hb</code>. Si les signes cessent, le robot déclare la liaison perdue environ 1 s plus tard et s'arrête. Une seule page de pilotage doit être ouverte : une autre page qui envoie aussi des signes de vie maintient le robot en marche.</p>
+      </details>
+    </section>
+
+    <section class="carte" aria-labelledby="t-incl">
+      <div class="carte-tete"><h2 id="t-incl">Inclinaison</h2></div>
+      <div class="grille">
+        <div><div class="legende">Roulis (latéral)</div><div class="valeur" id="v-roll">—</div></div>
+        <div><div class="legende">Tangage (avant/arrière)</div><div class="valeur" id="v-pitch">—</div></div>
+        <div><div class="legende">Capteur</div><div class="valeur"><span id="v-imu" class="pastille neutre">inconnu</span></div></div>
+      </div>
+    </section>
+
+    <section class="carte" aria-labelledby="t-journal">
+      <div class="carte-tete"><h2 id="t-journal">Messages reçus</h2></div>
+      <pre id="journal" aria-live="off">En attente de connexion…</pre>
+    </section>
+  </aside>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.3.4/dist/mqtt.min.js"></script>
@@ -429,6 +501,36 @@ function deconnecter() {
 $("bt-connexion").addEventListener("click", () => (client ? deconnecter() : connecter()));
 $("mdp").addEventListener("keydown", (e) => { if (e.key === "Enter" && !client) connecter(); });
 window.addEventListener("beforeunload", () => { if (client && client.connected && (enMarche || bouton)) publierCommande(0); if (client) client.end(true); });
+
+// ---------- Image de la caméra (flux MJPEG direct, réseau local) ----------
+let videoActive = false;
+function etatVideo(texte, classe) { pastille($("etat-video"), texte, classe); }
+function arreterVideo(texte) {
+  videoActive = false;
+  $("video").src = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";   // image vide : ferme la connexion au flux
+  $("cadre-video").hidden = true;
+  $("bt-video").textContent = "Afficher l'image";
+  etatVideo(texte || "arrêtée", "neutre");
+}
+function demarrerVideo() {
+  const url = $("url-video").value.trim();
+  if (!/^https?:\/\//.test(url)) { etatVideo("adresse invalide (http://…)", "alerte"); return; }
+  ecrire("pilotage.video", url);
+  videoActive = true;
+  $("bt-video").textContent = "Arrêter l'image";
+  $("cadre-video").hidden = false;
+  etatVideo("connexion…", "info");
+  $("video").src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now();   // évite une image en cache
+}
+$("video").addEventListener("load", () => { if (videoActive) etatVideo("reçue", "ok"); });
+$("video").addEventListener("error", () => {
+  if (!videoActive) return;
+  arreterVideo("inaccessible : vérifier l'adresse, la caméra (touche RST) et le réseau");
+  $("etat-video").className = "pastille alerte";
+});
+$("bt-video").addEventListener("click", () => (videoActive ? arreterVideo() : demarrerVideo()));
+const v = lire("pilotage.video");
+if (v) $("url-video").value = v;
 
 const u = lire("pilotage.url"), n = lire("pilotage.user");
 if (u) $("url").value = u;
